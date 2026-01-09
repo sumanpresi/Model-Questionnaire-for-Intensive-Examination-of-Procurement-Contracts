@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSI Procurement Examination Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Crimson+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a4d2e;
+            --secondary: #4f772d;
+            --accent: #90a955;
+            --light: #ecf39e;
+            --background: #fafaf5;
+            --text: #2d2d2d;
+            --card-bg: #ffffff;
+            --shadow: rgba(26, 77, 46, 0.1);
+            --border: rgba(26, 77, 46, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, var(--background) 0%, #ffffff 100%);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="none"/><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.4s backwards;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .search-bar {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow);
+            margin-bottom: 2rem;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            animation: slideInDown 0.6s ease;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Crimson Pro', serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(79, 119, 45, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow);
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; border-left-color: var(--primary); }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; border-left-color: var(--secondary); }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; border-left-color: var(--accent); }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; border-left-color: var(--light); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text);
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+        }
+
+        .sections-container {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+        .section-card:nth-child(odd) { animation-delay: 0.1s; }
+        .section-card:nth-child(even) { animation-delay: 0.2s; }
+
+        .section-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .section-header:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .toggle-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .section-content.active {
+            max-height: 5000px;
+        }
+
+        .section-body {
+            padding: 2rem;
+        }
+
+        .question-item {
+            background: linear-gradient(135deg, var(--background) 0%, #ffffff 100%);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .question-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px var(--shadow);
+            border-left-color: var(--secondary);
+        }
+
+        .question-number {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--secondary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .note-box {
+            background: var(--light);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .note-box::before {
+            content: "📌 Note: ";
+            font-weight: 700;
+            font-style: normal;
+            color: var(--primary);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, var(--light) 0%, var(--light) 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 85%;
+            font-weight: 600;
+        }
+
+        .expand-all-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .expand-all-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .meta-info {
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .expand-all-btn {
+                bottom: 1rem;
+                right: 1rem;
+                padding: 0.75rem 1.5rem;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>GSI Procurement Examination Dashboard</h1>
+            <p class="subtitle">Model Questionnaire for Intensive Contract Examination</p>
+            <div class="meta-info">
+                <div class="meta-item">
+                    <span>📅</span>
+                    <span>Date: 09/04/2015</span>
+                </div>
+                <div class="meta-item">
+                    <span>📄</span>
+                    <span>Reference: 1844-53</span>
+                </div>
+                <div class="meta-item">
+                    <span>🏢</span>
+                    <span>Central Headquarters, Kolkata</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search questions, topics, or keywords...">
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">15</div>
+                <div class="stat-label">Major Sections</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100+</div>
+                <div class="stat-label">Checkpoint Questions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Key Manuals Referenced</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">2015</div>
+                <div class="stat-label">CTE-Type Examination</div>
+            </div>
+        </div>
+
+        <div class="sections-container" id="sectionsContainer">
+            <!-- Sections will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <button class="expand-all-btn" id="expandAllBtn">Expand All</button>
+
+    <script>
+        const procurementData = [
+            {
+                section: 1,
+                title: "Pre-purchase Formalities: Role of Provisioning Authority",
+                questions: [
+                    {
+                        number: "1.1",
+                        text: "Whether the Provisioning Authority had prepared the requisition with proper care and planning and sent the Procurement Indent (PI) to respective Procurement Authority (COS in CHQ and DCOS in Regions), along with authenticated copies of PAC recommendations indicating: comprehensive specifications of items, proposed quantity, and estimated cost after proper due diligence and market survey.",
+                        note: null
+                    },
+                    {
+                        number: "1.2",
+                        text: "Whether Purchase Advisory Committee (PAC) was duly constituted by the Sanctioning Authority in accordance with Clause 30 of MMM (2012) and whether the recommendation was arrived at in accordance with Clause 34 and 36 of the Manual.",
+                        note: "No PAC is required if value < ₹20,000. Jr.PAC for ₹20,000-₹2 lakhs (Regions) or ₹20,000-₹10 lakhs (CHQ). Sr.PAC for > ₹2 lakhs (Regions) or > ₹10 lakhs (CHQ). Not required for liveries and replenishment items. For liveries, Sample Selection Committee needed. For ₹15,000-₹1 lakh, Local Purchase Committee provisions apply (Rule 146 of GFR 2005)."
+                    },
+                    {
+                        number: "1.3",
+                        text: "Whether the Technical Specifications proposed by PAC was broad and generic in nature and prepared with complete due diligence. If materials are proprietary in nature, PAC should record this and Proprietary Article Certificate must be furnished by Head of user Department after seeking financial concurrence and approval.",
+                        note: "All procurements < ₹15,000 can be procured without inviting Tenders, based on Certificate recorded by Purchasing Authority in format prescribed at Clause 47(a) of MMM (2012)."
+                    },
+                    {
+                        number: "1.4",
+                        text: "Whether recommendations of PAC (specifications, quantity, and estimated value) were duly accepted by the Sanctioning Authority. For non-proprietary stores > ₹10 lakhs (new items) or > ₹20 lakhs (replacement items), Sr.PAC recommendations should be sent by Provisioning Authority to Central Technical Specification Committee (CTSC), who will send to CPMC with observations.",
+                        note: null
+                    },
+                    {
+                        number: "1.5",
+                        text: "Whether Administrative Approval and Estimate Sanction for procurement was taken from the Sanctioning Authority before placing the Indent as per Para 39 of MMM. If referred to CPMC, approval must be obtained from Director General, GSI. If cost exceeds DG's sanctioning power, Ministry approval required. Splitting of Orders to avoid higher authority approval is strictly forbidden.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 2,
+                title: "Role of Procurement Authority: Notice Inviting Tender",
+                questions: [
+                    {
+                        number: "2.1",
+                        text: "Whether determination of the procurement process (Limited/Open/Global Tender, DGS&D Rate Contract, single/double bid system, or Proprietary item) was done in accordance with Clause 46, 47, 48, 49, 50 and 51 of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "2.2",
+                        text: "Whether adequate and wide publicity was given to the Notice Inviting Tender (NIT) in compliance with Clause 48, 49 and 50 of MMM (2012). In case of Limited Tender, whether NIT was sent to all Registered Vendors via Registered Post with Acknowledgement Due / Speed Post with Proof of Delivery.",
+                        note: null
+                    },
+                    {
+                        number: "2.3",
+                        text: "Whether the Tenders were put in the GSI Portal (or for comprehensive end-to-end e-Procurement whether an announcement was made in GSI Portal and vendors were advised to register in Central Public Procurement Portal).",
+                        note: null
+                    },
+                    {
+                        number: "2.4",
+                        text: "Whether Tender documents were available for downloading in accordance with Clause 53(d) of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "2.5",
+                        text: "Whether the Tender Schedule was published incorporating detailed information as prescribed under Clause 52 of MMD Manual 2012.",
+                        note: null
+                    },
+                    {
+                        number: "2.6",
+                        text: "Whether the NIT was comprehensive and revealed all requirements (technical specifications, evaluation method) in unambiguous terms. Pre-disclosure of all factors affecting evaluation required. Ideally weightage should be indicated against each factor for Technical evaluation and minimum qualifying marks should be indicated.",
+                        note: null
+                    },
+                    {
+                        number: "2.7",
+                        text: "Whether provisions of Bid Security (EMD) (Clause 60-63), Performance Security (Clause 64), Guarantee/Warranty (Clause 65), liquidated damages for delay/default were clearly specified in NIT. Terms of payment need to be clearly specified. For very large quantities beyond single bidder capacity, provision for L-2 at L-1 rates should normally be foreseen and provided in NIT.",
+                        note: null
+                    },
+                    {
+                        number: "2.8",
+                        text: "Whether provision was kept for Pre-bid conference (Clause 54) in NIT for clarifying specifications and technical details. If so, whether date was mentioned so prospective bidders could attend before submitting tender. Whether pre-bid meeting was held sufficiently ahead of bid opening date.",
+                        note: null
+                    },
+                    {
+                        number: "2.9",
+                        text: "Whether provision of Integrity Pact was kept in NIT, if estimated value exceeded threshold. Whether Name and address of Independent External Monitor (IEM) was indicated in NIT if value exceeded threshold.",
+                        note: null
+                    },
+                    {
+                        number: "2.10",
+                        text: "Whether after issuing NIT, reasonable time was given to bidders to participate. Tenders should ideally be received through Boxes. If documents are voluminous, at least two persons should be identified to accept Tenders and their Names, Designations, Addresses should be indicated unambiguously in NIT.",
+                        note: null
+                    },
+                    {
+                        number: "2.11",
+                        text: "Whether all documents relevant to procurement process were available in the Procurement file in chronological order and serially numbered. For e-Tender, whether a hard copy of the Tender Set was kept intact in file per Clause 53(b) of MMM (2012).",
+                        note: "If buyer needs Solutions-Oriented approach or specialized items, Expression of Interest (EOI) is called to check supplier interest. EOI followed by Bidder's Conference, Pre-bid queries, responses, then Request for Proposal (RFP) submission. After pre-qualification and empanelment of competent Vendors with requisite technical/financial competencies, Request for Tender (RFT) is called from short-listed Vendors."
+                    }
+                ]
+            },
+            {
+                section: 3,
+                title: "Receiving Tenders, Their Opening and Initial Processing",
+                questions: [
+                    {
+                        number: "3.1",
+                        text: "Date and time for receiving of Tenders and subsequent opening should be convenient.",
+                        note: null
+                    },
+                    {
+                        number: "3.2",
+                        text: "Whether Tender Opening Committee was constituted in accordance with Clause 66(b) of MMM (2012) and Tenders were opened in presence of authorized representatives of firms who submitted Tenders.",
+                        note: null
+                    },
+                    {
+                        number: "3.3",
+                        text: "If there was postponement in opening of Tender, whether that was done per Clause 67 of MMM (2012) and intimation given in GSI Portal.",
+                        note: null
+                    },
+                    {
+                        number: "3.4",
+                        text: "If any tender was received beyond scheduled date and time, whether it was summarily rejected without opening per Clause 68 of MM manual.",
+                        note: null
+                    },
+                    {
+                        number: "3.5",
+                        text: "Whether procedures for opening of Tender as prescribed under various Sub-clauses of Clause 66 of MMM (2012) was followed by Tender Opening Committee and initial scrutiny done by concerned authority per Clause 69 of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "3.6",
+                        text: "Whether Comparative Statement of technical qualifications of bidders was prepared per Clause 70 of MMM (2012) and whether Comparative Statement was available in file containing signatures of dealing hand, supervisory staff and officer concerned.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 4,
+                title: "Technical Evaluation of the Bidders",
+                questions: [
+                    {
+                        number: "4.1",
+                        text: "Whether Technical Evaluation Committee (TEC) was constituted in compliance with Clause 74 of MMM (2012), for examination of offers on Technical ground. Whether undertaking was taken from members that none has personal interest in Companies/Agencies participating in tender process per CVC Office Order No. 71/12/05 dated 09/12/2005. Any member having interest should refrain from participating.",
+                        note: null
+                    },
+                    {
+                        number: "4.2",
+                        text: "Whether TEC discharged its duties and responsibilities per Para 75 of MMM (2012). TEC should recommend only Technically suitable offers based on available records and information from demonstrations vis-à-vis specifications in Tender Enquiry. There should be no deviation in notified criteria at evaluation and proper verification should be done for any doubt. TEC should not indicate ranking or preference amongst technically successful bidders.",
+                        note: null
+                    },
+                    {
+                        number: "4.3",
+                        text: "Whether before furnishing recommendation, TEC asked for any demonstration by bidders to verify claims or visited bidders' premises for verification. If yes, whether fair and equal opportunity was given to all bidders.",
+                        note: null
+                    },
+                    {
+                        number: "4.4",
+                        text: "Once Technical Bids are opened, no successful bidder should be allowed to submit revised Price bid under any pretext.",
+                        note: null
+                    },
+                    {
+                        number: "4.5",
+                        text: "Once TEC recommendations are accepted by Sanctioning Authority, next stage for evaluation of Commercial bids (Price bid) will start and commercial bids will be opened by Tender Opening Committee constituted for the purpose.",
+                        note: null
+                    },
+                    {
+                        number: "4.6",
+                        text: "Whether unsuccessful technical bidders were intimated of reasons for rejection and whether Ernest Money of unsuccessful bidders were returned immediately.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 5,
+                title: "Opening of the Price Bids",
+                questions: [
+                    {
+                        number: "5.1",
+                        text: "Price bids of Technically successful bidders will be opened by Tender Opening Committee, constituted per Clause 66(b) of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "5.2",
+                        text: "Whether Price bids were opened in presence of authorized representatives of firms who submitted Tenders and if there was postponement, whether that was done per Clause 67 of MMM (2012) and intimation given in GSI Portal.",
+                        note: null
+                    },
+                    {
+                        number: "5.3",
+                        text: "Whether procedures for opening of Tender as prescribed under various Sub-clauses of Clause 66 of MMM (2012) was followed by Tender Opening Committee in opening Price bids and whether corrections/omissions/additions in Price bids are properly numbered, attested and accounted page-wise.",
+                        note: null
+                    },
+                    {
+                        number: "5.4",
+                        text: "Whether Comparative Statement of Prices was prepared per Clause 70 of MMM (2012) and whether Comparative Statement of Price bids was available in file containing signatures of dealing hand, supervisory staff and officer concerned.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 6,
+                title: "Commercial Evaluation of Technically Successful Bids",
+                questions: [
+                    {
+                        number: "6.1",
+                        text: "Whether Tender Advisory Committee (TAC) was constituted in compliance with Clause 76 of MMM (2012), for examination of Price bids of Technically successful bidders. Whether undertaking was taken from members that none has personal interest in Companies/Agencies participating per CVC Office Order No. 71/12/05 dated 09/12/2005. Any member having interest should refrain from participating.",
+                        note: "Jr.TAC constituted if estimated value is ₹20,000-₹2 lakhs (Regions) or ₹20,000-₹10 lakhs (CHQ). Sr.PAC if value is > ₹2 lakhs (Regions) or > ₹10 lakhs (CHQ)."
+                    },
+                    {
+                        number: "6.2",
+                        text: "The bids should be evaluated in terms of conditions already incorporated in Tender Enquiry. In two-bid system, lowest quote will be decisive factor. TAC cannot disqualify offer on technical ground or indicate preference for brand/make. In Single-bid system, TAC evaluates on both Technical and Commercial points (Clause 77(i)). In either case, conditions having financial implications cannot be altered after opening of bids.",
+                        note: null
+                    },
+                    {
+                        number: "6.3",
+                        text: "Whether TAC discharged its duties and responsibilities per Para 77 of MMM (2012) and whether TAC recommendation was self-contained and unambiguous.",
+                        note: null
+                    },
+                    {
+                        number: "6.4",
+                        text: "Whether approval of Sanctioning Authority was obtained on TAC recommendations.",
+                        note: null
+                    },
+                    {
+                        number: "6.5",
+                        text: "Whether steps were taken for provisioning of finance as per expected schedule of payment.",
+                        note: null
+                    },
+                    {
+                        number: "6.6",
+                        text: "Whether unsuccessful bidders were intimated of decision indicating reasons for rejection of their bid and whether Ernest Money of unsuccessful bidders were returned immediately.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 7,
+                title: "Award of Contract",
+                questions: [
+                    {
+                        number: "7.1",
+                        text: "Whether Performance Security were obtained from successful bidder before placing Purchase Order by issuing Letter of Intent per Clause 64(a) of MMM (2012) and whether Insurance policies, Labour license, etc., wherever applicable, were obtained from successful bidder.",
+                        note: null
+                    },
+                    {
+                        number: "7.2",
+                        text: "Whether Performance Security furnished in form of Bank Guarantee (received directly from Supplier) was independently verified from issuing Bank. Bank guarantee should never be conditional, per Clause 64(c) of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "7.3",
+                        text: "Whether Bid security was refunded to successful bidder on receipt of Performance Security per Clause 64(e) of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "7.4",
+                        text: "Whether Purchase Order (PO) was issued in compliance with prescribed guidelines contained in Clause 84 of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "7.5",
+                        text: "Whether agreement with successful bidder needed to be complete with all relevant papers (viz. minutes of pre-bid conference etc.). Document should categorically specify all Clauses of Tender enquiry having financial implications. Agreement should be page-numbered, signed and sealed, signed by Competent Authority and clearly indicate payment schedule vis-a-vis landmarks.",
+                        note: null
+                    },
+                    {
+                        number: "7.6",
+                        text: "Whether proposed action for levy of liquidated damages, in case of delay and default was spelt out in Contract.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 8,
+                title: "Execution of the Contract",
+                questions: [
+                    {
+                        number: "8.1",
+                        text: "Whether date of delivery period was extended and if so, whether it was done with approval of competent authority in compliance with Clause 94 of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "8.2",
+                        text: "Whether proper record of hindrances was maintained for purpose of timely removal of hindrance and action for levy of liquidated damages.",
+                        note: null
+                    },
+                    {
+                        number: "8.3",
+                        text: "Whether mandatory tests were carried out as per frequency prescribed, if any, in the Agreement.",
+                        note: null
+                    },
+                    {
+                        number: "8.4",
+                        text: "Whether Payment installments were released to Supplier, strictly as per schedule specified in Contract. Whether Taxes due for Deduction at Source were deducted while releasing payments.",
+                        note: null
+                    },
+                    {
+                        number: "8.5",
+                        text: "Whether Retention Money / Security Deposit (if any) was deducted as per Contract.",
+                        note: "In Tenders for construction works, there are provisions of 'mobilization and equipment advance' paid to Vendors at specific rates of interest. However, no such 'advance' is paid for outright purchases. Issue of Advance Payment may arise for Maintenance Contracts, fabrication contracts etc., to be dealt per Clause 80 of MMM (2012). In long drawn 'Construction Works' there is provision for price escalation, conditions to be clearly laid in Contract. In Purchase Contracts, if Vendor raises issue of Price escalation after PO issue, deal per Clause 88 of MMM (2012)."
+                    },
+                    {
+                        number: "8.6",
+                        text: "Whether Performance Security was timely renewed in event of any delay in execution of Contract.",
+                        note: null
+                    },
+                    {
+                        number: "8.7",
+                        text: "Whether there was any change in term of Contract, after award of Contract at time of execution.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 9,
+                title: "Repeat Purchase Order",
+                questions: [
+                    {
+                        number: "9.1",
+                        text: "Clause 91 of MMM (2012) indicates conditions under which Repeat Purchase Orders can be issued. However, even when Repeat Orders are placed under such provisions, it needs to be critically examined that there was no attempt by Indenting Unit to split requirements to avoid approval from higher authority. Also examine that Procurement Authority did not resort to Clause 91 provisions to avoid higher stringency of Tender process.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 10,
+                title: "Procurement through DGS&D Rate Contract",
+                questions: [
+                    {
+                        number: "10.1",
+                        text: "In case of purchase through DGS&D rate Contract, examine whether Head of Indenting/User Division had selected the brand/make, manufacturer/supplier strictly in pursuance of specification/configuration similar to that of Procurement Indent and recommendation of PAC (Clause 78(e) of MMM (2012)). In such procurements, recommendations of PAC and approval of Head of Indenting Division needs to be unambiguous.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 11,
+                title: "Buy-back Offer / Exchange Offer",
+                questions: [
+                    {
+                        number: "11.1",
+                        text: "Clause 83 of MMM (2012) talks about conditions under which Buy-back clause may be incorporated in Tender enquiry. If procurement of any instrument is done under such provisions, critically examine that Buy-back/exchange clause is not giving any unintended advantage to any manufacturer.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 12,
+                title: "Engagement of Consultants",
+                questions: [
+                    {
+                        number: "12.1",
+                        text: "Whether wide and adequate publicity has been given for inviting offers for consultancy work.",
+                        note: null
+                    },
+                    {
+                        number: "12.2",
+                        text: "Whether Notice inviting offers covers various aspects of consultancy contracts such as provision of 'Professional Liability', upper scaling of Consultancy fee, separate rates for repetitive works, worked performance linked payment, panel clauses for frequent change of staff, panel clauses for deficiency in services, clauses to deal with professional misconduct, panel clauses to deal with delay in services etc.",
+                        note: null
+                    },
+                    {
+                        number: "12.3",
+                        text: "Whether qualifying requirement fixed for selection of Consultant is commensurate with importance and size of project.",
+                        note: null
+                    },
+                    {
+                        number: "12.4",
+                        text: "Whether qualifying requirement is unambiguous and also fixed before inviting offers for consultancy work.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 13,
+                title: "Procurement of Proprietary Items",
+                questions: [
+                    {
+                        number: "13.1",
+                        text: "If materials recommended for purchase is proprietary in nature, the same is to be recorded by PAC and Proprietary Article Certificate has to be furnished by Head of user Department after seeking financial concurrence and approval of Sanctioning Authority per Clause 47(b) of MMM (2012). Proprietary items should be procured from Original Equipment Manufacturer (OEM) or their Authorized representative as ascertained from the OEM.",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 14,
+                title: "Annual Maintenance Contracts",
+                questions: [
+                    {
+                        number: "14.1",
+                        text: "Issues of Annual maintenance Contracts discussed in Chapter III (Section 127) of MMM (2012). Once comprehensive proposal is received from User Division, Procurement Division will obtain quotation from Original Equipment Manufacturer (OEM) or their authorized service representative as ascertained from OEM. In such case PAC's recommendation is not essential. If, however, AMC is not concluded with OEM or their authorized service representative and expenditure involved exceeds ₹20,000, PACs recommendation is required (Clause 1.9 of Chapter III of MMM (2012)).",
+                        note: null
+                    }
+                ]
+            },
+            {
+                section: 15,
+                title: "Indian Agents of Foreign Firms",
+                questions: [
+                    {
+                        number: "15.1",
+                        text: "In a Global tender, successful bidder may be a foreign company. How such bidders have to be handled discussed in details in Chapter II of MMM (2012).",
+                        note: null
+                    },
+                    {
+                        number: "15.2",
+                        text: "According to CVC guidelines, before considering India Agent of foreign manufacturer, examine: Foreign Principal's proforma invoice indicating Commission payable to Indian Agent and nature of after sales service to be rendered; Copy of agency agreement with foreign Principal and precise relationship between them and mutual interest in business; The enlistment of Indian agent with DGS&D under compulsory Registration scheme of Ministry of Finance.",
+                        note: null
+                    },
+                    {
+                        number: "15.3",
+                        text: "Any payment of commission to Principal authorized agent of OEM abroad is permissible only up to limit of Agency Commission charged by Principal in Tender and to be paid invariably in INR (Clause 104 of MMM (2012)). In such contracts, in Purchase Order itself (in Endorsement copy of Indian Agent) amount to be paid as Commission to Indian agent should be mentioned. Conversion from foreign currency to INR will be made as per rate prevailing on date of opening of Price bid.",
+                        note: null
+                    },
+                    {
+                        number: "15.4",
+                        text: "In a Tender, either Indian Agent on behalf of Principal (OEM) or Principal (OEM) can bid but both cannot bid simultaneously for same item in same tender.",
+                        note: null
+                    },
+                    {
+                        number: "15.5",
+                        text: "If an Indian Agent submits bid on behalf of a Principal (OEM), the same Agent shall not submit a bid on behalf of another Principal/OEM in same tender for same product.",
+                        note: null
+                    }
+                ]
+            }
+        ];
+
+        // Initialize the dashboard
+        function initDashboard() {
+            const container = document.getElementById('sectionsContainer');
+            
+            procurementData.forEach((section, index) => {
+                const sectionCard = document.createElement('div');
+                sectionCard.className = 'section-card';
+                sectionCard.style.animationDelay = `${index * 0.1}s`;
+                
+                const sectionHeader = document.createElement('div');
+                sectionHeader.className = 'section-header';
+                sectionHeader.innerHTML = `
+                    <div class="section-title">
+                        <span class="section-number">${String(section.section).padStart(2, '0')}</span>
+                        <span>${section.title}</span>
+                    </div>
+                    <span class="toggle-icon">+</span>
+                `;
+                
+                const sectionContent = document.createElement('div');
+                sectionContent.className = 'section-content';
+                
+                const sectionBody = document.createElement('div');
+                sectionBody.className = 'section-body';
+                
+                section.questions.forEach(question => {
+                    const questionItem = document.createElement('div');
+                    questionItem.className = 'question-item';
+                    questionItem.setAttribute('data-section', section.section);
+                    questionItem.setAttribute('data-number', question.number);
+                    
+                    let questionHTML = `
+                        <div class="question-number">${question.number}</div>
+                        <div class="question-text">${question.text}</div>
+                    `;
+                    
+                    if (question.note) {
+                        questionHTML += `<div class="note-box">${question.note}</div>`;
+                    }
+                    
+                    questionItem.innerHTML = questionHTML;
+                    sectionBody.appendChild(questionItem);
+                });
+                
+                sectionContent.appendChild(sectionBody);
+                sectionCard.appendChild(sectionHeader);
+                sectionCard.appendChild(sectionContent);
+                container.appendChild(sectionCard);
+                
+                // Toggle functionality
+                sectionHeader.addEventListener('click', () => {
+                    const isActive = sectionContent.classList.contains('active');
+                    sectionContent.classList.toggle('active');
+                    sectionHeader.querySelector('.toggle-icon').textContent = isActive ? '+' : '−';
+                });
+            });
+        }
+
+        // Search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const allQuestions = document.querySelectorAll('.question-item');
+                const allSections = document.querySelectorAll('.section-card');
+                
+                if (searchTerm === '') {
+                    allQuestions.forEach(q => q.style.display = 'block');
+                    allSections.forEach(s => s.style.display = 'block');
+                    return;
+                }
+                
+                allQuestions.forEach(question => {
+                    const text = question.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        question.style.display = 'block';
+                        // Highlight matching text
+                        const questionText = question.querySelector('.question-text');
+                        const originalText = questionText.textContent;
+                        const regex = new RegExp(`(${searchTerm})`, 'gi');
+                        questionText.innerHTML = originalText.replace(regex, '<span class="highlight">$1</span>');
+                    } else {
+                        question.style.display = 'none';
+                    }
+                });
+                
+                // Hide sections with no visible questions
+                allSections.forEach(section => {
+                    const visibleQuestions = section.querySelectorAll('.question-item[style*="display: block"], .question-item:not([style*="display: none"])');
+                    if (visibleQuestions.length === 0) {
+                        section.style.display = 'none';
+                    } else {
+                        section.style.display = 'block';
+                        // Auto-expand sections with matches
+                        const content = section.querySelector('.section-content');
+                        const header = section.querySelector('.section-header');
+                        content.classList.add('active');
+                        header.querySelector('.toggle-icon').textContent = '−';
+                    }
+                });
+            });
+        }
+
+        // Expand/Collapse All functionality
+        function setupExpandAll() {
+            const expandAllBtn = document.getElementById('expandAllBtn');
+            let allExpanded = false;
+            
+            expandAllBtn.addEventListener('click', () => {
+                const allSections = document.querySelectorAll('.section-content');
+                const allHeaders = document.querySelectorAll('.section-header');
+                
+                allExpanded = !allExpanded;
+                
+                allSections.forEach((section, index) => {
+                    if (allExpanded) {
+                        section.classList.add('active');
+                        allHeaders[index].querySelector('.toggle-icon').textContent = '−';
+                    } else {
+                        section.classList.remove('active');
+                        allHeaders[index].querySelector('.toggle-icon').textContent = '+';
+                    }
+                });
+                
+                expandAllBtn.textContent = allExpanded ? 'Collapse All' : 'Expand All';
+            });
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initDashboard();
+            setupSearch();
+            setupExpandAll();
+        });
+    </script>
+</body>
+</html>
